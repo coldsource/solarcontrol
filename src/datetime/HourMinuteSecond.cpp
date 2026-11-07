@@ -37,6 +37,9 @@ HourMinuteSecond::HourMinuteSecond(const string &s)
 	hour = stoi(matches[1]);
 	minute = stoi(matches[2]);
 	second = stoi(matches[3]);
+
+	if(hour>23 || minute>59 || second>59)
+		throw invalid_argument("Invalid time : « " + s + " »");
 }
 
 HourMinuteSecond::HourMinuteSecond()
@@ -44,6 +47,26 @@ HourMinuteSecond::HourMinuteSecond()
 	hour = 0;
 	minute = 0;
 	second = 0;
+}
+
+bool HourMinuteSecond::operator<(const HourMinuteSecond &right)
+{
+	if(hour < right.hour)
+		return true;
+	else if(hour > right.hour)
+		return false;
+
+	if(minute < right.minute)
+		return true;
+	else if(minute > right.minute)
+		return false;
+
+	if(second < right.second)
+		return true;
+	else if(second > right.second)
+		return false;
+
+	return false;
 }
 
 }

@@ -61,6 +61,7 @@ class TimeRange: public OnOff
 		virtual ~TimeRange();
 
 		static void CheckConfig(const configuration::Json &conf);
+		static void CheckTimeRange(const configuration::Json &conf);
 
 		std::string GetType() const override { return "timerange"; }
 

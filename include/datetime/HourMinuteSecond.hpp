@@ -40,6 +40,8 @@ class HourMinuteSecond
 		int GetHour() const { return hour; }
 		int GetMinute() const { return minute; }
 		int GetSecond() const { return second; }
+
+		bool operator<(const HourMinuteSecond &right);
 };
 
 }

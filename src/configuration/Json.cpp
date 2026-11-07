@@ -19,6 +19,7 @@
 
 #include <configuration/Json.hpp>
 #include <configuration/Units.hpp>
+#include <datetime/HourMinuteSecond.hpp>
 #include <excpt/Config.hpp>
 
 using namespace std;
@@ -275,6 +276,21 @@ void Json::CheckEnergy(const string &display_name, const string &name) const
 
 	if(val <= 0)
 		throw excpt::Config(display_name + " must be at least 1Wh", name);
+}
+
+void Json::CheckTime(const string &display_name, const string &name) const
+{
+	if(!json.contains(name) || json[name].is_null())
+		throw excpt::Config(display_name + " is mandatory", name);
+
+	try
+	{
+		 datetime::HourMinuteSecond t(GetString(name));
+	}
+	catch(excpt::Config &e)
+	{
+		throw excpt::Config(display_name + " is invalid", name);
+	}
 }
 
 Json::Iterator& Json::Iterator::operator++()

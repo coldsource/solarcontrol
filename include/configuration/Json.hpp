@@ -68,6 +68,7 @@ class Json
 		void CheckPercentage(const std::string &display_name, const std::string &name) const;
 		void CheckPower(const std::string &display_name, const std::string &name) const;
 		void CheckEnergy(const std::string &display_name, const std::string &name) const;
+		void CheckTime(const std::string &display_name, const std::string &name) const;
 
 		const std::string ToString() const { return json.dump(); }
 		operator nlohmann::json() const { return json; }

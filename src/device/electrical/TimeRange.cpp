@@ -19,6 +19,7 @@
 
 #include <device/electrical/TimeRange.hpp>
 #include <configuration/Json.hpp>
+#include <excpt/Config.hpp>
 
 #include <stdexcept>
 #include <set>
@@ -42,15 +43,34 @@ void TimeRange::CheckConfig(const configuration::Json &conf)
 	OnOff::CheckConfig(conf);
 
 	conf.Check("force", "array", false);
+	CheckTimeRange(conf.GetArray("force"));
+
 	conf.Check("offload", "array", false);
+	CheckTimeRange(conf.GetArray("offload"));
 
 	conf.Check("remainder", "array", false);
+	CheckTimeRange(conf.GetArray("remainder"));
 	conf.Check("min_on_time", "uint", false);
 	conf.Check("min_on_for_last", "uint", false);
 
 	conf.Check("min_on", "uint", false);
 	conf.Check("max_on", "uint", false);
 	conf.Check("min_off", "uint", false);
+}
+
+void TimeRange::CheckTimeRange(const configuration::Json &conf)
+{
+	for(auto timerange : conf)
+	{
+		timerange.CheckTime("Start time", "from");
+		timerange.CheckTime("End time", "to");
+
+		datetime::HourMinuteSecond from(timerange.GetString("from"));
+		datetime::HourMinuteSecond to(timerange.GetString("to"));
+
+		if(!(from < to))
+			throw excpt::Config("Start time must be before end time", "from");
+	}
 }
 
 shared_ptr<Device::Configuration> TimeRange::build_config(const configuration::Json &j_config) const

@@ -86,6 +86,10 @@ bool HeatPump::temp_check_offload(double current_temp, double timerange_temp) co
 
 void HeatPump::SpecificActions()
 {
+	// Handle other specific actions
+	Temperature::SpecificActions();
+
+	// Handle heat pump actions
 	unique_lock<recursive_mutex> llock(lock);
 	auto lconfig = get_config();
 	auto labsence = get_absence();

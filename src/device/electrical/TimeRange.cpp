@@ -43,13 +43,17 @@ void TimeRange::CheckConfig(const configuration::Json &conf)
 	OnOff::CheckConfig(conf);
 
 	conf.Check("force", "array", false);
-	CheckTimeRange(conf.GetArray("force"));
+	if(conf.Has("force"))
+		CheckTimeRange(conf.GetArray("force"));
 
 	conf.Check("offload", "array", false);
-	CheckTimeRange(conf.GetArray("offload"));
+	if(conf.Has("offload"))
+		CheckTimeRange(conf.GetArray("offload"));
 
 	conf.Check("remainder", "array", false);
-	CheckTimeRange(conf.GetArray("remainder"));
+	if(conf.Has("remainder"))
+		CheckTimeRange(conf.GetArray("remainder"));
+
 	conf.Check("min_on_time", "uint", false);
 	conf.Check("min_on_for_last", "uint", false);
 

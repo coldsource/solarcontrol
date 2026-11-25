@@ -21,6 +21,7 @@
 #include <upgrade/Upgrade_1_11.hpp>
 #include <upgrade/Upgrade_1_12.hpp>
 #include <upgrade/Upgrade_1_13.hpp>
+#include <upgrade/Upgrade_1_14.hpp>
 #include <database/DB.hpp>
 
 #include <set>
@@ -36,6 +37,7 @@ bool Upgrades::run()
 	upgrades.insert(make_shared<Upgrade_1_11>());
 	upgrades.insert(make_shared<Upgrade_1_12>());
 	upgrades.insert(make_shared<Upgrade_1_13>());
+	upgrades.insert(make_shared<Upgrade_1_14>());
 
 	int performed_upgrades = 0;
 	database::DB db;

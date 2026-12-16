@@ -145,7 +145,14 @@ void Configuration::notify_observers(ConfigurationPart *part)
 {
 	string type = part->GetType();
 
-	for(auto observer : observers[type])
+	// Copy observers under lock, notify unlocked as callbacks may re-enter configuration
+	set<ConfigurationObserver *> observers_snap;
+	{
+		lock_guard<recursive_mutex> llock(lock);
+		observers_snap = observers[type];
+	}
+
+	for(auto observer : observers_snap)
 		observer->ConfigurationChanged(part);
 
 	if(websocket::SolarControl::GetInstance())

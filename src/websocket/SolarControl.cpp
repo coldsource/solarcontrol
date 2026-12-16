@@ -106,12 +106,12 @@ void SolarControl::worker(struct lws *wsi, st_api_context *api_ctx)
 
 	unique_lock<mutex> llock(api_ctx->worker_lock);
 
-	api_ctx->worker_alive = false;
-
 	if(api_ctx->is_orphaned)
 	{
 		// We are an orphaned worker, detach thread and remove our context
 		api_ctx->worker.detach();
+
+		llock.unlock(); // Unlock before removing context as worker_lock is member of api_ctx
 		delete api_ctx;
 		return;
 	}

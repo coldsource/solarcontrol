@@ -90,16 +90,12 @@ void HeatPump::SpecificActions()
 	Temperature::SpecificActions();
 
 	// Handle heat pump actions
-	unique_lock<recursive_mutex> llock(lock);
 	auto lconfig = get_config();
 	auto labsence = get_absence();
 
 	auto bsblan = std::dynamic_pointer_cast<control::BSBLan>(lconfig->ctrl);
 	if(bsblan==nullptr)
 		return; // Only special BSB Lan controller can handle these actions
-
-	if(!update_interval.Ready())
-		return;
 
 	shared_ptr<Weather> ht;
 	try
@@ -111,6 +107,12 @@ void HeatPump::SpecificActions()
 		// Associated thermometer has been removed, fallback to safe mode
 		logs::Logger::Log(LOG_NOTICE, "Missing thermometer for device « " + GetName() + " »");
 		return;
+	}
+
+	{
+		unique_lock<recursive_mutex> llock(lock);
+		if(!update_interval.Ready())
+			return;
 	}
 
 	try

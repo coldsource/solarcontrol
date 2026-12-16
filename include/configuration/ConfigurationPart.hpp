@@ -51,8 +51,8 @@ class ConfigurationPart
 
 		bool Set(const std::string &entry,const std::string &value);
 		bool SetCheck(const std::string &entry,const std::string &value);
-		const std::map<std::string,std::string> GetAll() const { return entries; }
-		const std::string &Get(const std::string &entry) const;
+		const std::map<std::string,std::string> GetAll() const { std::unique_lock<std::recursive_mutex> llock(lock); return entries; }
+		std::string Get(const std::string &entry) const;
 		int GetInt(const std::string &entry, bool signed_int = false) const;
 		unsigned int GetUInt(const std::string &entry) const;
 		double GetDouble(const std::string &entry, bool signed_double = false) const;

@@ -21,13 +21,22 @@
 #include <device/Device.hpp>
 #include <device/Devices.hpp>
 
+#include <stdexcept>
+
 using namespace std;
 
 namespace sensor {
 
 shared_ptr<mqtt::Dispatcher> MQTTSubscriber::Get() const
 {
-	return device::Devices::GetByID<device::Device>(device_id);
+	try
+	{
+		return device::Devices::GetByID<device::Device>(device_id);
+	}
+	catch(std::out_of_range &e)
+	{
+		return nullptr;
+	}
 }
 
 }

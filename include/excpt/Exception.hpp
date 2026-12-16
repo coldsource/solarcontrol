@@ -33,7 +33,7 @@ class Exception: public std::runtime_error
 	friend class Context;
 
 	private:
-		static Exception *live_excpt;
+		static thread_local Exception *live_excpt;
 
 	protected:
 		nlohmann::json j_excpt;

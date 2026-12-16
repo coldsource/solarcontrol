@@ -25,7 +25,7 @@ namespace excpt {
 using namespace std;
 using nlohmann::json;
 
-Exception *Exception::live_excpt = 0;
+thread_local Exception *Exception::live_excpt = 0;
 
 Exception::Exception(const string &what):runtime_error(what)
 {

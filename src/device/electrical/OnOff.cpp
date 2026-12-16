@@ -148,16 +148,27 @@ void OnOff::SetState(bool new_state)
 	auto lconfig = get_config();
 	excpt::Context ctx("device", "In device « " + GetName() + " »", {{"device_id", GetID()}});
 
-	lock_guard<recursive_mutex> llock(lock);
+	std::shared_ptr<control::OnOff> ctrl;
+	{
+		lock_guard<recursive_mutex> llock(lock);
 
-	if(lconfig->ctrl==nullptr)
-		return; // No controller
+		if(lconfig->ctrl==nullptr)
+			return; // No controller
 
-	lconfig->ctrl->Switch(new_state); // Set controller state first, this might fail and throw exception
+		ctrl = lconfig->ctrl;
+	}
 
-	clock(new_state);
+	// Network I/O outside lock, this may block up to http.timeout
+	// May throw, in which case device state is left unchanged
+	ctrl->Switch(new_state);
 
-	state = new_state;
+	{
+		lock_guard<recursive_mutex> llock(lock);
+
+		clock(new_state);
+
+		state = new_state;
+	}
 
 	logs::State::LogStateChange(GetID(), logs::State::en_mode::automatic, new_state);
 }
@@ -167,20 +178,30 @@ void OnOff::SetManualState(bool new_state, int timeout)
 	excpt::Context ctx("device", "In device « " + GetName() + " »", {{"device_id", GetID()}});
 	auto lconfig = get_config();
 
-	lock_guard<recursive_mutex> llock(lock);
+	std::shared_ptr<control::OnOff> ctrl;
+	{
+		lock_guard<recursive_mutex> llock(lock);
 
-	if(lconfig->ctrl==nullptr)
-		return; // No controller
+		if(lconfig->ctrl==nullptr)
+			return; // No controller
 
-	lconfig->ctrl->Switch(new_state); // Set controller state first, this might fail and throw exception
+		ctrl = lconfig->ctrl;
+	}
 
-	clock(new_state);
+	// Network I/O outside lock
+	ctrl->Switch(new_state);
 
-	manual = true;
-	manual_timeout = timeout;
-	last_manual = Timestamp(TS_MONOTONIC);
+	{
+		lock_guard<recursive_mutex> llock(lock);
 
-	state = new_state;
+		clock(new_state);
+
+		manual = true;
+		manual_timeout = timeout;
+		last_manual = Timestamp(TS_MONOTONIC);
+
+		state = new_state;
+	}
 
 	logs::State::LogStateChange(GetID(), logs::State::en_mode::manual, new_state);
 }

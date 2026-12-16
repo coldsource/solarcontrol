@@ -100,14 +100,14 @@ bool ConfigurationPart::SetCheck(const string &entry,const string &value)
 	return true;
 }
 
-const string &ConfigurationPart::Get(const string &entry) const
+std::string ConfigurationPart::Get(const string &entry) const
 {
 	unique_lock<recursive_mutex> llock(lock);
 
 	map<string,string>::const_iterator it = entries.find(entry);
 	if(it==entries.end())
 		throw excpt::Config("Unknown configuration entry: " + entry, entry);
-	return it->second;
+	return it->second; // Return by value, copy under lock
 }
 
 int ConfigurationPart::GetInt(const string &entry, bool signed_int) const
@@ -281,11 +281,15 @@ void ConfigurationPart::check_percent_entry(const string &name) const
 
 void ConfigurationPart::Backup(const string &name)
 {
+	unique_lock<recursive_mutex> llock(lock);
+
 	backups[name] = entries;
 }
 
 const map<string, string> ConfigurationPart::GetBackup(const string &name)
 {
+	unique_lock<recursive_mutex> llock(lock);
+
 	auto it = backups.find(name);
 	if(it==backups.end())
 		throw runtime_error("Unknown backup « " + name + " »");

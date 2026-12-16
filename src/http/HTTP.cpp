@@ -47,6 +47,7 @@ string HTTP::Post(const string &url, const string &data) const
 		// Configure HTTP timeout
 		unsigned long timeout = configuration::Configuration::FromType("solarcontrol")->GetTime("http.timeout");
 		curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT , timeout);
+		curl_easy_setopt(curl, CURLOPT_TIMEOUT , timeout);
 		curl_easy_setopt(curl, CURLOPT_URL, ("http://" + ip + url).c_str());
 		curl_easy_setopt(curl, CURLOPT_POSTFIELDS, data.c_str());
 		curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);

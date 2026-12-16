@@ -50,7 +50,7 @@ bool Plug::HandleMQTTMessage(const string &message, const std::string & /*topic*
 			power = ev["apower"];
 
 		if(ev.contains("aenergy"))
-			energy_consumption += (double)ev["aenergy"]["by_minute"][0] / 1000;
+			energy_consumption += (double)ev["aenergy"]["by_minute"][0] / 1000; // Unit here is in mWh for Shelly plugs
 	}
 	catch(json::exception &e)
 	{

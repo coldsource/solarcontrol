@@ -43,6 +43,7 @@ void CMV::CheckConfig(const configuration::Json &conf)
 
 	check_timeranges(conf, "offload");
 	check_timeranges(conf, "force");
+	check_timeranges(conf, "remainder");
 
 	if(conf.GetArray("ht_device_ids").size()==0)
 		throw excpt::Config("Associated hygrometer is mandatory", "ht_device_ids");

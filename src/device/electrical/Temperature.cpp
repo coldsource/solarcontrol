@@ -63,6 +63,7 @@ void Temperature::CheckConfig(const configuration::Json &conf)
 
 	check_timeranges(conf, "offload");
 	check_timeranges(conf, "force");
+	check_timeranges(conf, "remainder");
 
 	int ht_device_id = conf.GetInt("ht_device_id");
 	try

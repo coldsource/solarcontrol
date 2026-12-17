@@ -77,6 +77,7 @@ class Server
 
 		virtual void start_thread(void) {}
 		virtual void stop_thread(void) {}
+		virtual void shutdown(void) {}
 
 		virtual void *lws_callback_established(struct lws * /* wsi */, unsigned int /* protocol */) { return 0; }
 		virtual void lws_callback_closed(struct lws * /* wsi */, unsigned int /* protocol */, void * /*user_data*/) {}

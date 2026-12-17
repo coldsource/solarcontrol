@@ -244,6 +244,7 @@ void Server::Shutdown(void)
 	ws_worker.join();
 
 	lws_context_destroy(context);
+	shutdown();
 }
 
 void Server::event_loop(Server *ws)

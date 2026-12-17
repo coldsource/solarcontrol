@@ -24,6 +24,7 @@
 #include <api/Dispatcher.hpp>
 
 #include <set>
+#include <queue>
 #include <map>
 #include <mutex>
 #include <thread>
@@ -35,20 +36,27 @@ class SolarControl: public Server
 {
 	static SolarControl *instance;
 
+	struct st_api_response
+	{
+		std::string content;
+		std::thread worker;
+	};
+
 	struct st_api_context
 	{
-		std::string message = "";
-		std::string response = "";
-		bool worker_alive = false;
-		std::thread worker;
-		std::mutex worker_lock;
+		std::mutex lock;
+		std::map<std::thread::id, std::thread> workers;
+		std::queue<st_api_response> responses;
 		bool is_orphaned = false;
+		size_t terminated_orphaned_workers = 0;
 	};
+
+	std::set<st_api_context *> orphaned_contexts;
 
 	api::Dispatcher dispatcher;
 
 	// API workers
-	static void worker(struct lws *wsi, st_api_context *api_ctx);
+	static void worker(struct lws *wsi, st_api_context *api_ctx, const std::string message);
 
 	public:
 		enum en_protocols
@@ -73,11 +81,13 @@ class SolarControl: public Server
 
 		void start_thread(void) override;
 		void stop_thread(void) override;
+		void shutdown(void) override;
+		void reap_orphaned(bool wait = false);
 
 		void *lws_callback_established(struct lws * /* wsi */, unsigned int protocol) override;
 		void lws_callback_closed(struct lws * /* wsi */, unsigned int protocol, void *user_data) override;
 		void lws_callback_receive(struct lws *wsi, unsigned int protocol, const std::string &message, void *user_data) override;
-		std::string lws_callback_server_writeable(struct lws * /* wsi */, unsigned int protocol, void *user_data) override;
+		std::string lws_callback_server_writeable(struct lws *wsi, unsigned int protocol, void *user_data) override;
 };
 
 }

@@ -18,51 +18,34 @@
  */
 
 #include <utils/signal.hpp>
-#include <thread/SensorsManager.hpp>
-#include <thread/DevicesManager.hpp>
-#include <thread/Stats.hpp>
-#include <device/Devices.hpp>
 
 #include <signal.h>
-
-extern bool startup_finished;
+#include <stdexcept>
 
 namespace utils {
 
-void set_sighandler(void (*sigh) (int), const std::vector<int> &sigs)
+void block_termination_signals(void)
 {
-	struct sigaction sa;
-	sigset_t block_mask;
+	sigset_t set;
+	sigemptyset(&set);
+	sigaddset(&set, SIGINT);
+	sigaddset(&set, SIGTERM);
 
-	sigemptyset(&block_mask);
-
-	for(size_t i=0;i<sigs.size();i++)
-		sigaddset(&block_mask, sigs[i]);
-
-	sa.sa_handler = sigh;
-	sa.sa_mask = block_mask;
-	sa.sa_flags = 0;
-
-	for(size_t i=0;i<sigs.size();i++)
-		sigaction(sigs[i],&sa,0);
-
+	// pthread_sigmask, not sigprocmask : we are in a multithreaded program
+	if(pthread_sigmask(SIG_BLOCK, &set, 0)!=0)
+		throw std::runtime_error("Unable to block termination signals");
 }
 
-void signal_callback_handler(int signum)
+int wait_termination_signal(void)
 {
-	if(!startup_finished)
-		return; // Ignore signals while booting
+	sigset_t set;
+	sigemptyset(&set);
+	sigaddset(&set, SIGINT);
+	sigaddset(&set, SIGTERM);
 
-	if(signum==SIGINT || signum==SIGTERM)
-	{
-		::thread::SensorsManager::GetInstance()->Shutdown();
-		::thread::DevicesManager::GetInstance()->Shutdown();
-		::thread::Stats::GetInstance()->Shutdown();
-	}
-	else if(signum==SIGHUP)
-	{
-		device::Devices().Reload();
-	}
+	int sig = 0;
+	sigwait(&set, &sig);
+	return sig;
 }
 
 }

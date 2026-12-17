@@ -38,10 +38,12 @@
 using nlohmann::json;
 using namespace std;
 
-bool startup_finished = false;
-
 int main(int argc, char **argv)
 {
+	// Block termination signals before any thread is created, all threads will
+	// inherit this mask. Signals are then consumed synchronously after startup
+	utils::block_termination_signals();
+
 	configuration::Args args = utils::check_args(argc, argv);
 
 	short exit_code = 0;
@@ -52,9 +54,6 @@ int main(int argc, char **argv)
 
 	try
 	{
-		// Position signal handlers
-		utils::set_sighandler(utils::signal_callback_handler, {SIGINT, SIGTERM, SIGHUP});
-
 		auto config = utils::load_config(args["--config"]);
 
 		// Init database tables
@@ -113,8 +112,15 @@ int main(int argc, char **argv)
 		dev_manager.Start();
 		mqtt.Start();
 
-		// Flag startup sequence as completed, from now we can trigger exit from signals
-		startup_finished = true;
+		// Wait for a termination signal, consumed synchronously in main thread.
+		// A signal received during startup stays pending and is handled here
+		int sig = utils::wait_termination_signal();
+		logs::Logger::Log(LOG_INFO, string("Termination signal received : ")+(sig==SIGINT?"SIGINT":"SIGTERM"));
+
+		// Signal all threads we are shutting down, from main thread in normal context
+		stats.Shutdown();
+		sensors_manager.Shutdown();
+		dev_manager.Shutdown();
 
 		stats.WaitForShutdown();
 		sensors_manager.WaitForShutdown();

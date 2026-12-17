@@ -20,12 +20,17 @@
 #ifndef __TOOLS_SIGNAL_HPP__
 #define __TOOLS_SIGNAL_HPP__
 
-#include <vector>
-
 namespace utils {
 
-void set_sighandler(void (*sigh) (int), const std::vector<int> &sigs);
-void signal_callback_handler(int signum);
+// Block termination signals. Must be called before any thread is created :
+// threads inherit the signal mask, so no thread will ever be interrupted
+// by these signals. Signals are then consumed synchronously in main thread
+// by wait_termination_signal()
+void block_termination_signals(void);
+
+// Synchronously wait for SIGINT or SIGTERM and return the signal received.
+// No signal handler is involved, the signal is consumed by sigwait()
+int wait_termination_signal(void);
 
 }
 

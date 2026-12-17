@@ -23,6 +23,7 @@
 #include <excpt/Database.hpp>
 #include <excpt/Context.hpp>
 
+#include <vector>
 #include <regex>
 
 using namespace std;
@@ -43,7 +44,10 @@ DB::DB()
 	mysql = mysql_init(0);
 
 	if(!mysql_real_connect(mysql, host.c_str(), user.c_str(), password.c_str(), database.c_str(), 0, 0, 0))
+	{
+		mysql_close(mysql);
 		throw excpt::Database(mysql_error(mysql), mysql_errno(mysql));
+	}
 }
 
 DB::~DB()
@@ -139,10 +143,11 @@ string DB::get_query_value(char type, unsigned int idx, const database::Query &q
 
 string DB::EscapeString(const string &str)
 {
-	char *buf = new char[2*str.size()+1];
+	vector<char> vbuf(2*str.size()+1);
+	char *buf = vbuf.data();
+
 	long unsigned int size = mysql_real_escape_string(mysql, buf, str.c_str(), str.size());
 	string escaped_str(buf, size);
-	delete []buf;
 
 	return escaped_str;
 }

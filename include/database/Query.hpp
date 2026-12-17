@@ -52,8 +52,6 @@ class Query
 		Query &operator<<(unsigned int n) { return operator<<((int)n); }
 		Query &operator<<(double f);
 
-		void Dump();
-
 		std::string GetQuery() const { return query; }
 		st_query_param GetParam(size_t n) const;
 };

@@ -22,7 +22,7 @@
 #include <device/electrical/Battery.hpp>
 #include <device/Devices.hpp>
 #include <logs/Logger.hpp>
-#include <excpt/Shelly.hpp>
+#include <excpt/Exception.hpp>
 
 using namespace std;
 using device::OnOff;
@@ -73,7 +73,7 @@ void AlgoOffloadBattery::Run()
 				state_changed = true;
 			}
 		}
-		catch(excpt::Shelly &e)
+		catch(excpt::Exception &e)
 		{
 			// Continue even if some devices have errors, they may simply be offline
 			e.Log(LOG_WARNING);

@@ -26,6 +26,8 @@
 #include <device/Devices.hpp>
 #include <device/Device.hpp>
 #include <logs/Logger.hpp>
+#include <excpt/Context.hpp>
+#include <excpt/Exception.hpp>
 
 #include <stdexcept>
 
@@ -178,13 +180,27 @@ void Client::dispatch()
 {
 	while(true)
 	{
-		auto mqtt_msg = msg_queue->Pop();
-		if(mqtt_msg.subscriber==nullptr)
-			return; // Shutdown requested
+		try
+		{
+			excpt::Context ctx("MQTT", "Dispatching MQTT message to device");
 
-		auto dispatcher = mqtt_msg.subscriber->Get();
-		if(dispatcher!=nullptr)
-			dispatcher->DispatchMQTTMessage(mqtt_msg);
+			auto mqtt_msg = msg_queue->Pop();
+			if(mqtt_msg.subscriber==nullptr)
+				return; // Shutdown requested
+
+			auto dispatcher = mqtt_msg.subscriber->Get();
+			if(dispatcher!=nullptr)
+				dispatcher->DispatchMQTTMessage(mqtt_msg);
+		}
+		catch(excpt::Exception &e)
+		{
+			e.Log(LOG_WARNING);
+		}
+		catch(...)
+		{
+			logs::Logger::Log(LOG_ERR, "Unexpected exception in MQTT dispatcher");
+		}
+
 	}
 }
 

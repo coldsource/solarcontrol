@@ -35,14 +35,25 @@ Device::~Device()
 	if(deleted)
 	{
 		// We are marked for destruction, we muse remove ourself from database
-		DB db;
+		try
+		{
+			DB db;
 
-		db.Query("DELETE FROM t_device WHERE device_id=%i"_sql<<id);
-		db.Query("DELETE FROM t_device_state WHERE device_id=%i"_sql<<id);
-		db.Query("DELETE FROM t_log_energy_detail WHERE device_id=%i"_sql<<id);
-		db.Query("DELETE FROM t_log_ht WHERE device_id=%i"_sql<<id);
-		db.Query("DELETE FROM t_log_wind WHERE device_id=%i"_sql<<id);
-		db.Query("DELETE FROM t_log_state WHERE device_id=%i"_sql<<id);
+			db.Query("DELETE FROM t_device WHERE device_id=%i"_sql<<id);
+			db.Query("DELETE FROM t_device_state WHERE device_id=%i"_sql<<id);
+			db.Query("DELETE FROM t_log_energy_detail WHERE device_id=%i"_sql<<id);
+			db.Query("DELETE FROM t_log_ht WHERE device_id=%i"_sql<<id);
+			db.Query("DELETE FROM t_log_wind WHERE device_id=%i"_sql<<id);
+			db.Query("DELETE FROM t_log_state WHERE device_id=%i"_sql<<id);
+		}
+		catch(excpt::Exception &e)
+		{
+			e.Log(LOG_ERR);
+		}
+		catch(...)
+		{
+			logs::Logger::Log(LOG_ERR, "Unexpected exception in device destructor");
+		}
 	}
 }
 

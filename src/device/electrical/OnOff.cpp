@@ -29,6 +29,7 @@
 #include <device/Devices.hpp>
 #include <configuration/Json.hpp>
 #include <logs/State.hpp>
+#include <logs/Logger.hpp>
 #include <nlohmann/json.hpp>
 #include <excpt/Context.hpp>
 #include <excpt/Config.hpp>
@@ -238,8 +239,17 @@ bool OnOff::IsOnBattery() const
 		return true;
 
 	// Device is controlled, check controller state to determine if it's on battery or grid
-	shared_ptr<Controller> controller = Devices::GetByID<Controller>(lconfig->battery_controller_id);
-	return controller->IsOnBattery();
+	try
+	{
+		shared_ptr<Controller> controller = Devices::GetByID<Controller>(lconfig->battery_controller_id);
+		return controller->IsOnBattery();
+	}
+	catch(exception &e)
+	{
+		// Associated controller has been removed, fallback to safe mode
+		logs::Logger::Log(LOG_NOTICE, "Missing battery controller for device « " + GetName() + " », forcing device to grid");
+		return false;
+	}
 }
 
 void OnOff::sensor_changed(const sensor::Sensor *sensor)

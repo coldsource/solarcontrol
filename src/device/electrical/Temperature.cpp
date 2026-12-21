@@ -154,7 +154,11 @@ json Temperature::ToJson() const
 	auto lconfig = get_config();
 
 	json j_device = TimeRange::ToJson();
-	j_device["temperature"] = Devices::GetByID<Weather>(lconfig->ht_device_id)->GetTemperature();
+	try
+	{
+		j_device["temperature"] = Devices::GetByID<Weather>(lconfig->ht_device_id)->GetTemperature();
+	}
+	catch(exception &e) {}
 
 	return j_device;
 }

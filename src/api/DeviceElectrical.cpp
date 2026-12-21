@@ -95,6 +95,10 @@ json DeviceElectrical::HandleMessage(const string &cmd, const configuration::Jso
 	{
 		int device_id = j_params.GetInt("device_id");
 
+		auto dependent_device = devices.IsInUse(device_id);
+		if(dependent_device)
+			throw excpt::API("Device is in use by « " + dependent_device->GetName() + " »");
+
 		devices.Delete(device_id);
 
 		return json();

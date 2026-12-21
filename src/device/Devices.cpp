@@ -161,6 +161,9 @@ void Devices::Unload()
 
 void Devices::Delete(int id)
 {
+	if(id<0)
+		throw runtime_error("Unable to delete builtin device");
+
 	unique_lock<shared_mutex> llock(mutex_w);
 
 	auto it = devices.find(id);

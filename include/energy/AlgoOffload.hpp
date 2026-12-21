@@ -21,7 +21,6 @@
 #define __ENERGY_ALGOOFFLOAD_HPP__
 
 #include <energy/DeviceOnOffAlgo.hpp>
-#include <configuration/ConfigurationObserver.hpp>
 
 #include <memory>
 #include <vector>
@@ -36,14 +35,9 @@ namespace thread {
 
 namespace energy {
 
-class AlgoOffload: public DeviceOnOffAlgo, public configuration::ConfigurationObserver
+class AlgoOffload: public DeviceOnOffAlgo
 {
 	protected:
-		// Config
-		int hysteresis_export = 0;
-		int hysteresis_import = 0;
-		double hysteresis_precision = 0;
-
 		// State
 		const std::vector<std::shared_ptr<device::OnOff>> devices;
 		double forced_power;
@@ -52,12 +46,10 @@ class AlgoOffload: public DeviceOnOffAlgo, public configuration::ConfigurationOb
 
 		thread::Stats *stats = 0;
 
-		bool hysteresis(const std::shared_ptr<device::OnOff> device) const;
+		bool hysteresis(const std::shared_ptr<device::OnOff> device, int hysteresis_import, double hysteresis_precision) const;
 
 	public:
 		AlgoOffload(const std::vector<std::shared_ptr<device::OnOff>> &devices, double forced_power);
-
-		void ConfigurationChanged(const configuration::ConfigurationPart *config) override;
 
 		virtual void Run() override;
 		virtual double GetEnabledPower() const override { return offloaded_power; };

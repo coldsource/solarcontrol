@@ -19,6 +19,7 @@
 
 #include <energy/AlgoOffload.hpp>
 #include <device/electrical/OnOff.hpp>
+#include <configuration/Configuration.hpp>
 #include <configuration/ConfigurationPart.hpp>
 #include <thread/Stats.hpp>
 #include <logs/Logger.hpp>
@@ -31,19 +32,10 @@ namespace energy {
 
 AlgoOffload::AlgoOffload(const std::vector<std::shared_ptr<device::OnOff>> &devices, double forced_power):devices(devices), forced_power(forced_power)
 {
-	ObserveConfiguration("control");
-
 	stats = ::thread::Stats::GetInstance();
 }
 
-void AlgoOffload::ConfigurationChanged(const configuration::ConfigurationPart *config)
-{
-	hysteresis_export = config->GetPower("control.hysteresis.export");
-	hysteresis_import = config->GetPower("control.hysteresis.import");
-	hysteresis_precision = config->GetPercent("control.hysteresis.precision");
-}
-
-bool AlgoOffload::hysteresis(const shared_ptr<OnOff> device) const
+bool AlgoOffload::hysteresis(const shared_ptr<OnOff> device, int hysteresis_import, double hysteresis_precision) const
 {
 	double consumption = device->GetExpectedConsumption();
 	double active_power = forced_power + offloaded_power;
@@ -66,10 +58,16 @@ void AlgoOffload::Run()
 	state_changed = false;
 	offloaded_power = 0;
 
+	// Read hysteresis config now : config reads are thread safe (locked, returned by value),
+	// this avoids registering as a configuration observer on a short lived object
+	auto config = configuration::Configuration::FromType("control");
+	int hysteresis_import = config->GetPower("control.hysteresis.import");
+	double hysteresis_precision = config->GetPercent("control.hysteresis.precision");
+
 	// Offload based of priorities
 	for(auto device : devices)
 	{
-		bool new_state = hysteresis(device);
+		bool new_state = hysteresis(device, hysteresis_import, hysteresis_precision);
 		if(new_state)
 			offloaded_power += device->GetExpectedConsumption();
 

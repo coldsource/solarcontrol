@@ -40,11 +40,6 @@ ConfigurationSolarControl::ConfigurationSolarControl(void)
 	entries["sql.user"] = "";
 	entries["sql.password"] = "";
 	entries["sql.database"] = "sol";
-	entries["display.lcd.path"] = "/dev/i2c-1";
-	entries["display.lcd.address"] = "0x27";
-	entries["display.lcd.linesize"] = "20";
-	entries["display.lcd.enable"] = "no";
-	entries["display.lcd.debug"] = "no";
 	entries["heatpump.sync"] = "1m";
 }
 
@@ -58,9 +53,6 @@ void ConfigurationSolarControl::Check(void) const
 	check_time_entry("core.history.sync");
 	check_int_entry("mqtt.port");
 	check_time_entry("http.timeout");
-	check_int_entry("display.lcd.linesize");
-	check_bool_entry("display.lcd.enable");
-	check_bool_entry("display.lcd.debug");
 	check_time_entry("heatpump.sync");
 }
 

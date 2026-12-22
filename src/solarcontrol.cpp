@@ -43,7 +43,6 @@
 #include <thread/DevicesManager.hpp>
 #include <thread/Stats.hpp>
 #include <thread/SensorsManager.hpp>
-#include <thread/LCD.hpp>
 #include <thread/HistorySync.hpp>
 #include <logs/Logger.hpp>
 #include <excpt/Config.hpp>
@@ -121,8 +120,6 @@ int main(int argc, char **argv)
 		websocket::SolarControl ws;
 		ws.Start();
 
-		::thread::LCD lcd;
-
 		// Once all is setup, start devices related threads
 		::thread::Stats stats;
 		::thread::DevicesManager dev_manager;
@@ -149,9 +146,6 @@ int main(int argc, char **argv)
 		mqtt.WaitForShutdown();
 
 		ws.Shutdown();
-
-		lcd.Shutdown();
-		lcd.WaitForShutdown();
 
 		devices.Unload(); // Unload all devices to ensure MQTT Unsubscription before destructor is called on MQTT client
 	}

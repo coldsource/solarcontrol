@@ -25,7 +25,6 @@ aux_source_directory(src/configuration srcConfiguration)
 aux_source_directory(src/database srcDatabase)
 aux_source_directory(src/websocket srcWebsocket)
 aux_source_directory(src/api srcAPI)
-aux_source_directory(src/display srcDisplay)
 aux_source_directory(src/logs srcLogs)
 aux_source_directory(src/weather srcWeather)
 aux_source_directory(src/shelly srcShelly)
@@ -56,7 +55,6 @@ add_executable(solarcontrol
 	${srcDatabase}
 	${srcWebsocket}
 	${srcAPI}
-	${srcDisplay}
 	${srcLogs}
 	${srcWeather}
 	${srcShelly}

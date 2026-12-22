@@ -82,6 +82,15 @@ else()
     message(FATAL_ERROR "Compiler ${CMAKE_CXX_COMPILER} has no C++20 support.")
 endif()
 
+# Cached option, toggle with : cmake -DENABLE_TSAN=ON .. (or OFF)
+# Best used with CMAKE_BUILD_TYPE=Debug. Cannot be combined with ASAN.
+option(ENABLE_TSAN "Build with ThreadSanitizer" OFF)
+if(ENABLE_TSAN)
+	message("Building with ThreadSanitizer enabled")
+	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fsanitize=thread -g -fno-omit-frame-pointer")
+	set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -fsanitize=thread")
+endif()
+
 target_compile_options(solarcontrol PRIVATE -Wall -Wextra -Wpedantic -Wsuggest-override -Wsign-conversion -Wconversion -Wdelete-non-virtual-dtor -Wnon-virtual-dtor)
 
 find_path(MYSQL_INCLUDE mysql.h /usr/include/mysql)

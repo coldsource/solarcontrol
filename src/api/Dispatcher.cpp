@@ -24,6 +24,7 @@
 #include <api/Config.hpp>
 #include <api/Storage.hpp>
 #include <api/Shelly.hpp>
+#include <api/System.hpp>
 #include <configuration/Json.hpp>
 #include <excpt/API.hpp>
 
@@ -41,6 +42,7 @@ Dispatcher::Dispatcher()
 	handlers["config"] = make_shared<Config>();
 	handlers["storage"] = make_shared<Storage>();
 	handlers["shelly"] = make_shared<Shelly>();
+	handlers["system"] = make_shared<System>();
 }
 
 Dispatcher::~Dispatcher()
